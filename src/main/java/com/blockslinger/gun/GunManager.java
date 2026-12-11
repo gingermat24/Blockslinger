@@ -30,6 +30,10 @@ import com.blockslinger.net.Payloads;
 
 /** All server-side gun logic: input handling, reload minigame, firing, HUD text. */
 public final class GunManager {
+	private static final float BLOOM_RECOVERY_PER_TICK = 0.08f;
+	private static final float AIMED_BLOOM_PER_SHOT = 0.12f;
+	private static final float HIP_BLOOM_PER_SHOT = 0.65f;
+	private static final float MAX_BLOOM_SPREAD_SCALE = 0.75f;
 	private static final Map<UUID, PlayerGunState> STATES = new HashMap<>();
 	private static final Identifier AIM_SLOW = Blockslinger.id("aim_slow");
 	private static long now = 0;
@@ -122,6 +126,9 @@ public final class GunManager {
 				STATES.put(p.getUUID(), st);
 			}
 			Swagger.decay(p, st, now);
+			if (st.shotBloom > 0 && now > st.lastShotTick) {
+				st.shotBloom = Math.max(0, st.shotBloom - BLOOM_RECOVERY_PER_TICK);
+			}
 			if (gun == null || !p.isAlive()) {
 				if (st.aiming) {
 					setAiming(p, st, false);
@@ -171,10 +178,11 @@ public final class GunManager {
 		if (!p.isCreative() && !Swagger.showtime(st)) {
 			stack.setDamageValue(stack.getDamageValue() + 1);
 		}
-		Sfx.shot(level, p.position(), t.sfx);
 		Ballistics.fire(p, level, t, st, bouncy, now);
+		float bloomPerShot = st.aiming ? AIMED_BLOOM_PER_SHOT : HIP_BLOOM_PER_SHOT;
+		st.shotBloom = Math.min(t.spreadHip * MAX_BLOOM_SPREAD_SCALE, st.shotBloom + bloomPerShot);
+		st.lastShotTick = now;
 		Panic.gunshot(level, p, st, now);
-		level.sendParticles(ParticleTypes.SMOKE, p.getX(), p.getEyeY() - 0.2, p.getZ(), 1, 0, 0, 0, 0);
 		float k = t.recoil * (st.aiming ? 0.6f : 1.0f);
 		float yaw = (level.getRandom().nextFloat() - 0.5f) * k * 0.7f;
 		ServerPlayNetworking.send(p, new Payloads.Recoil(k, yaw));

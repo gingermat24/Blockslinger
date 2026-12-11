@@ -21,8 +21,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Hitscan bullets: instant, accurate, supports pierce, shotgun pellets and ricochets. */
+/** Hitscan shots with aim-dependent spread, piercing, shotgun pellets and ricochets. */
 public final class Ballistics {
+	private static final float AIMED_SPREAD_SCALE = 0.55f;
+	private static final float HIP_SPREAD_SCALE = 0.75f;
+
 	private static final class Hit {
 		float damage;
 		boolean head;
@@ -34,27 +37,36 @@ public final class Ballistics {
 		return new Vec3(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
 	}
 
+	static Vec3 muzzlePosition(Vec3 eye, float yaw, float pitch) {
+		double yawRadians = Math.toRadians(yaw);
+		Vec3 look = dirFrom(yaw, pitch);
+		Vec3 right = new Vec3(-Math.cos(yawRadians), 0, -Math.sin(yawRadians));
+		// Offset the hitscan origin down and to the right, where the held gun sits.
+		return eye.add(look.scale(0.35)).add(right.scale(0.38)).add(0, -0.35, 0);
+	}
+
 	/** Returns number of living entities hit. */
 	public static int fire(ServerPlayer p, ServerLevel level, GunType t, PlayerGunState st, boolean bouncy, long now) {
 		RandomSource rng = level.getRandom();
 		Vec3 eye = p.getEyePosition();
 		float yaw = p.getYRot(), pitch = p.getXRot();
-		float spread = st.aiming ? t.spreadAim : t.spreadHip;
+		float spread = (st.aiming ? t.spreadAim : t.spreadHip) + st.shotBloom;
 		if (p.isSprinting()) spread *= 1.5f;
 		if (!p.onGround()) spread *= 1.6f;
 		if (p.isShiftKeyDown()) spread *= 0.75f;
 		float mult = Swagger.damageMult(st) * (st.perfectBuff ? 1.15f : 1.0f);
-		Vec3 look = dirFrom(yaw, pitch);
-		double yr = Math.toRadians(yaw);
-		Vec3 right = new Vec3(-Math.cos(yr), 0, -Math.sin(yr));
-		Vec3 muzzle = eye.add(look.scale(0.6)).add(right.scale(0.28)).add(0, -0.25, 0);
+		Vec3 muzzle = muzzlePosition(eye, yaw, pitch);
+		level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 1, 0.015, 0.015, 0.015, 0.005);
+		Sfx.shot(level, muzzle, t.sfx);
 		Map<LivingEntity, Hit> hits = new LinkedHashMap<>();
 		ParticleOptions tracer = bouncy ? ParticleTypes.HAPPY_VILLAGER
 				: (st.level >= 5 ? ParticleTypes.FIREWORK : ParticleTypes.CRIT);
+		float spreadScale = st.aiming ? AIMED_SPREAD_SCALE : HIP_SPREAD_SCALE;
 		for (int i = 0; i < t.pellets; i++) {
-			float yo = (float) (rng.nextGaussian() * spread * 0.45);
-			float po = (float) (rng.nextGaussian() * spread * 0.45);
-			Vec3 dir = dirFrom(yaw + yo, pitch + po);
+			float yo = (float) (rng.nextGaussian() * spread * spreadScale);
+			float po = (float) (rng.nextGaussian() * spread * spreadScale);
+			Vec3 aimPoint = eye.add(dirFrom(yaw + yo, pitch + po).scale(t.range));
+			Vec3 dir = aimPoint.subtract(muzzle).normalize();
 			trace(p, level, t, muzzle, dir, mult, bouncy, hits, tracer, i < 3);
 		}
 		int landed = 0;
@@ -123,7 +135,7 @@ public final class Ballistics {
 			}
 			if (drawTracer) {
 				double len = pos.distanceTo(stop);
-				for (double d = 1.0; d < len; d += 1.5) {
+				for (double d = 0.05; d < len; d += 1.5) {
 					Vec3 q = pos.add(dir.scale(d));
 					level.sendParticles(tracer, q.x, q.y, q.z, 1, 0, 0, 0, 0);
 				}

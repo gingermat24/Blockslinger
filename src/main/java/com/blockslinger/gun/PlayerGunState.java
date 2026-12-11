@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 public class PlayerGunState {
 	public boolean aiming;
 	public long nextFireTick;
+	public float shotBloom;
+	public long lastShotTick;
 
 	// reload
 	public boolean reloading;

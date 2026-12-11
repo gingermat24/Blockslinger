@@ -48,7 +48,7 @@ public class BlockslingerClient implements ClientModInitializer {
 		inspectKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.blockslinger.inspect",
 				InputConstants.Type.KEYBOARD,
-				InputConstants.KEY_F,
+				InputConstants.KEY_I,
 				cat
 		));
 		GunHud.register();
@@ -176,16 +176,6 @@ public class BlockslingerClient implements ClientModInitializer {
 
 	public static SpinView getSpinView() {
 		return activeSpinView;
-	}
-
-	public static boolean shouldSuppressOffhandSwap(KeyMapping mapping) {
-		Minecraft client = Minecraft.getInstance();
-		LocalPlayer player = client.player;
-		return mapping == client.options.keySwapOffhand
-				&& inspectKey.isDown()
-				&& player != null
-				&& player.getMainHandItem().getItem() instanceof GunItem
-				&& player.getMainHandItem().getDamageValue() == 0;
 	}
 
 	public static boolean isAiming(int entityId) {
