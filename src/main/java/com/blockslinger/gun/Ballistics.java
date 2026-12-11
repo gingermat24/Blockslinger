@@ -69,6 +69,7 @@ public final class Ballistics {
 			boolean dead = target.isDeadOrDying();
 			Sfx.play(level, p.position(), SoundEvents.ARROW_HIT_PLAYER, 0.6f, h.head ? 1.7f : 1.2f);
 			Swagger.add(p, st, (dead ? 4 : 1) + (h.head ? 2 : 0), now);
+			if (dead) WeaponMastery.recordKill(p, level, target, t);
 			if (h.head) {
 				Sfx.play(level, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 0.7f, 1.4f);
 			}

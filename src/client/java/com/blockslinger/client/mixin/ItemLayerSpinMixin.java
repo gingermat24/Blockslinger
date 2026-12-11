@@ -1,10 +1,11 @@
 package com.blockslinger.client.mixin;
 
 import com.blockslinger.client.BlockslingerClient;
+import com.blockslinger.client.GunSpinAnimation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,11 +31,15 @@ abstract class ItemLayerSpinMixin {
 	) {
 		if (!BlockslingerClient.isSpinningGunSubmission()) return;
 
-		float rotation = BlockslingerClient.getSpinRotationDegrees();
-		if (rotation > 0.0f) {
-			poseStack.translate(0.0f, -0.25f, 0.30f);
-			poseStack.rotateDegrees(Axis.YP, rotation);
-			poseStack.translate(0.0f, 0.25f, -0.30f);
-		}
+		GunSpinAnimation.Frame frame = BlockslingerClient.getSpinFrame();
+		if (frame == null) return;
+
+		poseStack.translate(frame.x(), frame.y(), frame.z());
+		Quaternionf rotation = new Quaternionf().rotationZYX(
+				(float) Math.toRadians(frame.rotationZ()),
+				(float) Math.toRadians(frame.rotationY()),
+				(float) Math.toRadians(frame.rotationX())
+		);
+		poseStack.rotateAround(rotation, frame.pivotX(), frame.pivotY(), frame.pivotZ());
 	}
 }

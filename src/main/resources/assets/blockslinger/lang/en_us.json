@@ -13,5 +13,18 @@
   "item.blockslinger.copper_slug": "Copper Slug",
   "item.blockslinger.iron_round": "Iron Round",
   "item.blockslinger.creeper_shell": "Creeper Shell",
-  "item.blockslinger.bouncy_round": "Bouncy Round"
+  "item.blockslinger.bouncy_round": "Bouncy Round",
+
+  "advancements.blockslinger.mastery.copper_kicker.title": "Copper Kicker: First Blood",
+  "advancements.blockslinger.mastery.copper_kicker.description": "Take down five hostile mobs with the Copper Kicker.",
+  "advancements.blockslinger.mastery.sheriff_six_shooter.title": "Sheriff's Six-Shooter: First Blood",
+  "advancements.blockslinger.mastery.sheriff_six_shooter.description": "Take down five hostile mobs with the Sheriff's Six-Shooter.",
+  "advancements.blockslinger.mastery.silverfish_spitter.title": "Silverfish Spitter: First Blood",
+  "advancements.blockslinger.mastery.silverfish_spitter.description": "Take down five hostile mobs with the Silverfish Spitter.",
+  "advancements.blockslinger.mastery.creeper_chewer.title": "Creeper Chewer: First Blood",
+  "advancements.blockslinger.mastery.creeper_chewer.description": "Take down five hostile mobs with the Creeper Chewer.",
+  "advancements.blockslinger.mastery.woodland_warden.title": "Woodland Warden: First Blood",
+  "advancements.blockslinger.mastery.woodland_warden.description": "Take down five hostile mobs with the Woodland Warden.",
+  "advancements.blockslinger.mastery.phantom_piercer.title": "Phantom Piercer: First Blood",
+  "advancements.blockslinger.mastery.phantom_piercer.description": "Take down five hostile mobs with the Phantom Piercer."
 }

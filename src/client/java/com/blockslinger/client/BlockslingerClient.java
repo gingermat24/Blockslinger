@@ -10,9 +10,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import com.blockslinger.gun.GunItem;
-import com.blockslinger.gun.GunType;
 import com.blockslinger.net.Payloads;
 
 public class BlockslingerClient implements ClientModInitializer {
@@ -22,8 +22,10 @@ public class BlockslingerClient implements ClientModInitializer {
 	private static float fovZoom = 1.0f;
 	private static int spinCooldown;
 	private static boolean spinActive;
-	private static long spinStartedAtNanos;
-	private static final long SPIN_DURATION_NANOS = 900_000_000L;
+	private static int spinStartedAtTick;
+	private static int spinStartSlot;
+	private static Item spinningGun;
+	private static float renderPartialTick;
 	private static boolean spinningGunSubmission;
 	private static final Map<Integer, Boolean> REMOTE_AIMING = new HashMap<>();
 
@@ -53,6 +55,7 @@ public class BlockslingerClient implements ClientModInitializer {
 			if (spinCooldown > 0) spinCooldown--;
 			LocalPlayer player = client.player;
 			if (player == null || client.gui.screen() != null) {
+				cancelSpin();
 				if (player == null) REMOTE_AIMING.clear();
 				if (wasAiming) {
 					ClientPlayNetworking.send(new Payloads.Aim(false));
@@ -63,6 +66,15 @@ public class BlockslingerClient implements ClientModInitializer {
 
 			ItemStack main = player.getMainHandItem();
 			boolean hasGun = main.getItem() instanceof GunItem;
+			boolean attacking = hasGun && client.options.keyAttack.isDown();
+			if (spinActive && (attacking || player.isSprinting()
+					|| player.getInventory().getSelectedSlot() != spinStartSlot
+					|| main.getItem() != spinningGun)) {
+				cancelSpin();
+			}
+			if (spinActive && player.tickCount - spinStartedAtTick >= 90) {
+				cancelSpin();
+			}
 
 			// Aim: hold right mouse (use key)
 			boolean aiming = hasGun && client.options.keyUse.isDown();
@@ -72,7 +84,6 @@ public class BlockslingerClient implements ClientModInitializer {
 			}
 
 			// Fire: left mouse (attack key)
-			boolean attacking = hasGun && client.options.keyAttack.isDown();
 			if (attacking) {
 				boolean fresh = !wasAttacking;
 				ClientPlayNetworking.send(new Payloads.Fire(fresh));
@@ -83,10 +94,11 @@ public class BlockslingerClient implements ClientModInitializer {
 			while (reloadKey.consumeClick()) {
 				if (hasGun) {
 					ClientPlayNetworking.send(Payloads.Reload.INSTANCE);
-					if (player.isShiftKeyDown() && main.getDamageValue() == 0 && spinCooldown == 0) {
-						spinStartedAtNanos = System.nanoTime();
-						spinActive = true;
-						spinCooldown = 40;
+					if (spinActive) {
+						cancelSpin();
+					} else if (player.isShiftKeyDown() && main.getDamageValue() == 0
+							&& spinCooldown == 0 && !attacking && !player.isSprinting()) {
+						startSpin(player, main.getItem());
 					}
 				}
 			}
@@ -105,22 +117,35 @@ public class BlockslingerClient implements ClientModInitializer {
 		return fovZoom;
 	}
 
-	public static float getSpinRotationDegrees() {
-		if (!spinActive) return 0.0f;
-
-		long elapsed = System.nanoTime() - spinStartedAtNanos;
-		if (elapsed >= SPIN_DURATION_NANOS) {
-			spinActive = false;
-			return 0.0f;
-		}
-
-		float progress = Math.max(0.0f, elapsed / (float) SPIN_DURATION_NANOS);
-		float easedOut = 1.0f - (float) Math.pow(1.0f - progress, 3.0);
-		return 360.0f * easedOut;
+	private static void startSpin(LocalPlayer player, Item gun) {
+		spinActive = true;
+		spinStartedAtTick = player.tickCount;
+		spinStartSlot = player.getInventory().getSelectedSlot();
+		spinningGun = gun;
+		spinCooldown = 90;
 	}
 
-	public static void setSpinningGunSubmission(boolean spinning) {
+	private static void cancelSpin() {
+		spinActive = false;
+		spinningGun = null;
+	}
+
+	public static GunSpinAnimation.Frame getSpinFrame() {
+		if (!spinActive) return null;
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null) return null;
+
+		float elapsedTicks = player.tickCount - spinStartedAtTick + renderPartialTick;
+		if (elapsedTicks >= 90) {
+			cancelSpin();
+			return null;
+		}
+		return GunSpinAnimation.at(elapsedTicks);
+	}
+
+	public static void setSpinningGunSubmission(boolean spinning, float partialTick) {
 		spinningGunSubmission = spinning;
+		renderPartialTick = partialTick;
 	}
 
 	public static boolean isSpinningGunSubmission() {

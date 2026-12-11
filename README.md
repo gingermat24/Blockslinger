@@ -12,7 +12,7 @@ Villagers flee from nearby gunshots. Build **Swagger** for style ranks and free 
 | Right mouse (hold) | Aim — slows movement, tightens spread, FOV zoom |
 | Left mouse | Fire (semi or full-auto depending on gun) |
 | R | Reload (active reload: hit the **green zone** for +15% damage) |
-| Sneak + R (mag full) | Gun spin flourish (+Swagger) |
+| Sneak + R (mag full) | 90-tick gun inspection (+Swagger; cancels on fire, reload, sprint, or slot switch) |
 
 ## Guns
 
@@ -40,6 +40,10 @@ Hits, headshots, kills, and perfect reloads fill a style meter:
 
 Higher rank = more damage. At **SSS** ammo is free while the combo lives.
 Decay is fast — keep landing hits.
+
+## Weapon mastery
+
+Earn a quiet advancement for each gun by defeating five hostile mobs with it. Progress is saved in Minecraft's Advancements screen.
 
 ## Survival & Creative
 

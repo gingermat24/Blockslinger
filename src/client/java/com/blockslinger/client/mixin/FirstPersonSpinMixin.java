@@ -34,7 +34,10 @@ abstract class FirstPersonSpinMixin {
 			int packedLight,
 			CallbackInfo ci
 	) {
-		BlockslingerClient.setSpinningGunSubmission(hand == InteractionHand.MAIN_HAND && itemStack.getItem() instanceof GunItem);
+		BlockslingerClient.setSpinningGunSubmission(
+				hand == InteractionHand.MAIN_HAND && itemStack.getItem() instanceof GunItem,
+				partialTick
+		);
 	}
 
 	@Inject(method = "submitArmWithItem", at = @At("RETURN"))
@@ -52,7 +55,7 @@ abstract class FirstPersonSpinMixin {
 			int packedLight,
 			CallbackInfo ci
 	) {
-		BlockslingerClient.setSpinningGunSubmission(false);
+		BlockslingerClient.setSpinningGunSubmission(false, partialTick);
 	}
 
 	@Inject(

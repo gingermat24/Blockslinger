@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": { "id": "blockslinger:silverfish_spitter" },
+    "title": { "translate": "advancements.blockslinger.mastery.silverfish_spitter.title" },
+    "description": { "translate": "advancements.blockslinger.mastery.silverfish_spitter.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "kill_1": { "trigger": "minecraft:impossible" },
+    "kill_2": { "trigger": "minecraft:impossible" },
+    "kill_3": { "trigger": "minecraft:impossible" },
+    "kill_4": { "trigger": "minecraft:impossible" },
+    "kill_5": { "trigger": "minecraft:impossible" }
+  },
+  "rewards": { "experience": 25 }
+}
