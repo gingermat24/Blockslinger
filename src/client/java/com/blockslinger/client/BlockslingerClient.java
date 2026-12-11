@@ -16,6 +16,12 @@ import com.blockslinger.gun.GunItem;
 import com.blockslinger.net.Payloads;
 
 public class BlockslingerClient implements ClientModInitializer {
+	public enum SpinView {
+		NONE,
+		FIRST_PERSON,
+		THIRD_PERSON
+	}
+
 	private static KeyMapping reloadKey;
 	private static boolean wasAiming;
 	private static boolean wasAttacking;
@@ -26,7 +32,7 @@ public class BlockslingerClient implements ClientModInitializer {
 	private static int spinStartSlot;
 	private static Item spinningGun;
 	private static float renderPartialTick;
-	private static boolean spinningGunSubmission;
+	private static SpinView activeSpinView = SpinView.NONE;
 	private static final Map<Integer, Boolean> REMOTE_AIMING = new HashMap<>();
 
 	@Override
@@ -76,21 +82,18 @@ public class BlockslingerClient implements ClientModInitializer {
 				cancelSpin();
 			}
 
-			// Aim: hold right mouse (use key)
 			boolean aiming = hasGun && client.options.keyUse.isDown();
 			if (aiming != wasAiming) {
 				ClientPlayNetworking.send(new Payloads.Aim(aiming));
 				wasAiming = aiming;
 			}
 
-			// Fire: left mouse (attack key)
 			if (attacking) {
 				boolean fresh = !wasAttacking;
 				ClientPlayNetworking.send(new Payloads.Fire(fresh));
 			}
 			wasAttacking = attacking;
 
-			// Reload key
 			while (reloadKey.consumeClick()) {
 				if (hasGun) {
 					ClientPlayNetworking.send(Payloads.Reload.INSTANCE);
@@ -103,7 +106,6 @@ public class BlockslingerClient implements ClientModInitializer {
 				}
 			}
 
-			// Smooth FOV zoom while aiming
 			float target = 1.0f;
 			if (aiming && main.getItem() instanceof GunItem gi) {
 				target = gi.type().zoom;
@@ -112,7 +114,6 @@ public class BlockslingerClient implements ClientModInitializer {
 		});
 	}
 
-	/** Called from mixin or FOV event if available; public for external hooks. */
 	public static float getFovMultiplier() {
 		return fovZoom;
 	}
@@ -130,12 +131,22 @@ public class BlockslingerClient implements ClientModInitializer {
 		spinningGun = null;
 	}
 
+	public static boolean isSpinningForEntity(int entityId) {
+		if (!spinActive) return false;
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && player.getId() == entityId;
+	}
+
 	public static GunSpinAnimation.Frame getSpinFrame() {
+		return getSpinFrame(renderPartialTick);
+	}
+
+	public static GunSpinAnimation.Frame getSpinFrame(float partialTick) {
 		if (!spinActive) return null;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return null;
 
-		float elapsedTicks = player.tickCount - spinStartedAtTick + renderPartialTick;
+		float elapsedTicks = player.tickCount - spinStartedAtTick + partialTick;
 		if (elapsedTicks >= 90) {
 			cancelSpin();
 			return null;
@@ -143,13 +154,15 @@ public class BlockslingerClient implements ClientModInitializer {
 		return GunSpinAnimation.at(elapsedTicks);
 	}
 
-	public static void setSpinningGunSubmission(boolean spinning, float partialTick) {
-		spinningGunSubmission = spinning;
-		renderPartialTick = partialTick;
+	public static void setSpinView(SpinView view, float partialTick) {
+		activeSpinView = view;
+		if (view != SpinView.NONE) {
+			renderPartialTick = partialTick;
+		}
 	}
 
-	public static boolean isSpinningGunSubmission() {
-		return spinningGunSubmission;
+	public static SpinView getSpinView() {
+		return activeSpinView;
 	}
 
 	public static boolean isAiming(int entityId) {

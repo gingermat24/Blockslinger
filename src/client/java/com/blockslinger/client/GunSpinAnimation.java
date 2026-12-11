@@ -6,6 +6,20 @@ public final class GunSpinAnimation {
 			float rotationX, float rotationY, float rotationZ,
 			float pivotX, float pivotY, float pivotZ
 	) {
+		public Frame scaledForThirdPerson() {
+			return new Frame(
+					x * 0.35f,
+					y * 0.35f,
+					z * 0.35f,
+					rotationX,
+					rotationY * 0.5f,
+					rotationZ * 0.5f,
+					pivotX,
+					pivotY,
+					pivotZ
+			);
+		}
+
 		private Frame withPivot(float x, float y, float z) {
 			return new Frame(this.x, this.y, this.z, rotationX, rotationY, rotationZ, x, y, z);
 		}
@@ -24,24 +38,24 @@ public final class GunSpinAnimation {
 	private record Keyframe(float tick, Frame frame, Easing easingFromPrevious) {}
 
 	private static final float SPIN_PIVOT_X = 0.0f;
-	private static final float SPIN_PIVOT_Y = 0.09375f;
-	private static final float SPIN_PIVOT_Z = -0.15625f;
+	private static final float SPIN_PIVOT_Y = 0.0f;
+	private static final float SPIN_PIVOT_Z = 0.0f;
 
 	private static final Frame IDLE = frame(0, 0, 0, 0, 0, 0, 0, 0, 0);
 	private static final Frame SPIN_START = spinFrame(0, 0, 0, 0);
-	private static final Frame SPIN_8 = spinFrame(-0.04f, 0.06f, 0.05f, 180);
-	private static final Frame SPIN_15 = spinFrame(-0.05f, 0.09f, 0.06f, 360);
-	private static final Frame SPIN_22 = spinFrame(-0.04f, 0.07f, 0.05f, 540);
-	private static final Frame SPIN_30 = spinFrame(-0.03f, 0.05f, 0.04f, 720);
+	private static final Frame SPIN_8 = spinFrame(-0.008f, 0.010f, 0.008f, 180);
+	private static final Frame SPIN_15 = spinFrame(-0.012f, 0.015f, 0.012f, 360);
+	private static final Frame SPIN_22 = spinFrame(-0.008f, 0.012f, 0.008f, 540);
+	private static final Frame SPIN_30 = spinFrame(-0.005f, 0.010f, 0.006f, 720);
 
-	private static final Frame CATCH_START = spinFrame(-0.03f, 0.05f, 0.04f, 0);
-	private static final Frame CATCH_33 = spinFrame(-0.03f, 0.02f, 0.04f, -14);
-	private static final Frame INSPECTION_READY = frame(-0.08f, 0.10f, 0.10f, 25, 0, 0, 0, 0, 0);
-	private static final Frame LEFT_PROFILE = frame(-0.10f, 0.11f, 0.12f, 20, -75, -22, 0, 0, 0);
-	private static final Frame LEFT_HOLD = frame(-0.10f, 0.115f, 0.12f, 22, -78, -24, 0, 0, 0);
-	private static final Frame RIGHT_PROFILE = frame(-0.06f, 0.11f, 0.12f, 20, 75, 22, 0, 0, 0);
-	private static final Frame RIGHT_HOLD = frame(-0.06f, 0.115f, 0.12f, 22, 78, 24, 0, 0, 0);
-	private static final Frame SETTLE_OVERSHOOT = frame(0.005f, -0.01f, -0.005f, -3, -2, 0, 0, 0, 0);
+	private static final Frame CATCH_START = spinFrame(-0.005f, 0.010f, 0.006f, 720);
+	private static final Frame CATCH_33 = spinFrame(-0.008f, 0.006f, 0.008f, 708);
+	private static final Frame INSPECTION_READY = frame(-0.015f, 0.015f, 0.012f, 14, 0, 0, 0, 0, 0);
+	private static final Frame LEFT_PROFILE = frame(-0.020f, 0.018f, 0.015f, 12, -45, -12, 0, 0, 0);
+	private static final Frame LEFT_HOLD = frame(-0.020f, 0.020f, 0.015f, 14, -48, -14, 0, 0, 0);
+	private static final Frame RIGHT_PROFILE = frame(-0.010f, 0.018f, 0.015f, 12, 45, 12, 0, 0, 0);
+	private static final Frame RIGHT_HOLD = frame(-0.010f, 0.020f, 0.015f, 14, 48, 14, 0, 0, 0);
+	private static final Frame SETTLE_OVERSHOOT = frame(0.002f, -0.003f, 0.0f, -2, -1, 0, 0, 0, 0);
 
 	private static final Keyframe[] SPIN = {
 			new Keyframe(0, SPIN_START, Easing.LINEAR),
@@ -54,7 +68,6 @@ public final class GunSpinAnimation {
 	private static final Keyframe[] CATCH = {
 			new Keyframe(30, CATCH_START, Easing.LINEAR),
 			new Keyframe(33, CATCH_33, Easing.QUADRATIC_OUT),
-			// Phase 3's inspection-ready pose is the shared tick-38 boundary.
 			new Keyframe(38, INSPECTION_READY, Easing.SINE_IN_OUT)
 	};
 
@@ -73,16 +86,9 @@ public final class GunSpinAnimation {
 	};
 
 	public static Frame at(float tick) {
+		if (tick <= 0) return IDLE;
 		if (tick < 30) return sample(tick, SPIN);
-		if (tick <= 38) {
-			Frame frame = sample(tick, CATCH);
-			float pivotProgress = clamp((tick - 30) / 4.0f);
-			return frame.withPivot(
-					SPIN_PIVOT_X * (1 - pivotProgress),
-					SPIN_PIVOT_Y * (1 - pivotProgress),
-					SPIN_PIVOT_Z * (1 - pivotProgress)
-			);
-		}
+		if (tick <= 38) return sample(tick, CATCH);
 		if (tick <= 80) return sample(tick, INSPECTION);
 		if (tick < 90) return sample(tick, RETURN);
 		return IDLE;
@@ -93,7 +99,8 @@ public final class GunSpinAnimation {
 			Keyframe next = keyframes[i];
 			if (tick <= next.tick()) {
 				Keyframe previous = keyframes[i - 1];
-				float progress = (tick - previous.tick()) / (next.tick() - previous.tick());
+				float span = next.tick() - previous.tick();
+				float progress = span <= 0f ? 1f : (tick - previous.tick()) / span;
 				return interpolate(previous.frame(), next.frame(), ease(progress, next.easingFromPrevious()));
 			}
 		}

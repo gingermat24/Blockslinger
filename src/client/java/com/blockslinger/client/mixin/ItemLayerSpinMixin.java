@@ -29,10 +29,14 @@ abstract class ItemLayerSpinMixin {
 			int flags,
 			CallbackInfo ci
 	) {
-		if (!BlockslingerClient.isSpinningGunSubmission()) return;
+		BlockslingerClient.SpinView view = BlockslingerClient.getSpinView();
+		if (view == BlockslingerClient.SpinView.NONE) return;
 
 		GunSpinAnimation.Frame frame = BlockslingerClient.getSpinFrame();
 		if (frame == null) return;
+		if (view == BlockslingerClient.SpinView.THIRD_PERSON) {
+			frame = frame.scaledForThirdPerson();
+		}
 
 		poseStack.translate(frame.x(), frame.y(), frame.z());
 		Quaternionf rotation = new Quaternionf().rotationZYX(
