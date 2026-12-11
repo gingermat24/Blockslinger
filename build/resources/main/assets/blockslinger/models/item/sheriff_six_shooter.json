@@ -1,0 +1,151 @@
+{
+  "textures": {
+    "0": "blockslinger:item/sheriff_six_shooter",
+    "particle": "blockslinger:item/sheriff_six_shooter"
+  },
+  "elements": [
+    {
+      "name": "frame_body",
+      "from": [6.8, 6.2, 6.5],
+      "to": [9.2, 8.8, 12.0],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 3], "texture": "#0"},
+        "east":  {"uv": [2, 0, 8, 3], "texture": "#0"},
+        "south": {"uv": [0, 3, 2, 6], "texture": "#0"},
+        "west":  {"uv": [2, 3, 8, 6], "texture": "#0"},
+        "up":    {"uv": [0, 6, 2, 12], "texture": "#0"},
+        "down":  {"uv": [2, 6, 4, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "revolver_cylinder",
+      "from": [6.1, 5.9, 7.2],
+      "to": [9.9, 9.1, 10.6],
+      "faces": {
+        "north": {"uv": [8, 0, 12, 3], "texture": "#0"},
+        "east":  {"uv": [8, 3, 11, 6], "texture": "#0"},
+        "south": {"uv": [8, 0, 12, 3], "texture": "#0"},
+        "west":  {"uv": [8, 3, 11, 6], "texture": "#0"},
+        "up":    {"uv": [4, 6, 8, 9], "texture": "#0"},
+        "down":  {"uv": [4, 9, 8, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "heavy_barrel",
+      "from": [7.0, 6.8, 0.5],
+      "to": [9.0, 8.8, 6.5],
+      "faces": {
+        "north": {"uv": [12, 0, 14, 2], "texture": "#0"},
+        "east":  {"uv": [8, 6, 14, 8], "texture": "#0"},
+        "south": {"uv": [14, 0, 16, 2], "texture": "#0"},
+        "west":  {"uv": [8, 8, 14, 10], "texture": "#0"},
+        "up":    {"uv": [8, 10, 14, 12], "texture": "#0"},
+        "down":  {"uv": [12, 2, 14, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "underlug_rod",
+      "from": [7.3, 6.1, 1.5],
+      "to": [8.7, 6.8, 6.5],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#0"},
+        "east":  {"uv": [11, 3, 16, 4], "texture": "#0"},
+        "south": {"uv": [15, 2, 16, 3], "texture": "#0"},
+        "west":  {"uv": [11, 4, 16, 5], "texture": "#0"},
+        "up":    {"uv": [11, 5, 16, 6], "texture": "#0"},
+        "down":  {"uv": [11, 5, 16, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "front_sight",
+      "from": [7.6, 8.8, 0.8],
+      "to": [8.4, 9.6, 2.0],
+      "faces": {
+        "north": {"uv": [14, 6, 15, 7], "texture": "#0"},
+        "east":  {"uv": [14, 7, 16, 8], "texture": "#0"},
+        "south": {"uv": [15, 6, 16, 7], "texture": "#0"},
+        "west":  {"uv": [14, 8, 16, 9], "texture": "#0"},
+        "up":    {"uv": [14, 9, 15, 11], "texture": "#0"},
+        "down":  {"uv": [15, 9, 16, 11], "texture": "#0"}
+      }
+    },
+    {
+      "name": "hammer_spur",
+      "from": [7.4, 8.3, 11.6],
+      "to": [8.6, 9.7, 13.0],
+      "rotation": {"origin": [8.0, 8.5, 12.0], "axis": "x", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [14, 11, 15, 12], "texture": "#0"},
+        "east":  {"uv": [14, 11, 16, 12], "texture": "#0"},
+        "south": {"uv": [15, 11, 16, 12], "texture": "#0"},
+        "west":  {"uv": [14, 11, 16, 12], "texture": "#0"},
+        "up":    {"uv": [14, 11, 16, 12], "texture": "#0"},
+        "down":  {"uv": [14, 11, 16, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "brass_trigger_guard",
+      "from": [7.3, 4.7, 8.4],
+      "to": [8.7, 6.2, 11.0],
+      "faces": {
+        "north": {"uv": [8, 12, 9, 14], "texture": "#0"},
+        "east":  {"uv": [9, 12, 12, 14], "texture": "#0"},
+        "south": {"uv": [12, 12, 13, 14], "texture": "#0"},
+        "west":  {"uv": [9, 14, 12, 16], "texture": "#0"},
+        "up":    {"uv": [13, 12, 16, 13], "texture": "#0"},
+        "down":  {"uv": [13, 13, 16, 14], "texture": "#0"}
+      }
+    },
+    {
+      "name": "walnut_grip",
+      "from": [7.0, 2.2, 10.6],
+      "to": [9.0, 6.6, 13.0],
+      "rotation": {"origin": [8.0, 6.6, 11.8], "axis": "x", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [0, 12, 2, 16], "texture": "#0"},
+        "east":  {"uv": [2, 12, 5, 16], "texture": "#0"},
+        "south": {"uv": [5, 12, 7, 16], "texture": "#0"},
+        "west":  {"uv": [2, 12, 5, 16], "texture": "#0"},
+        "up":    {"uv": [7, 12, 8, 14], "texture": "#0"},
+        "down":  {"uv": [7, 14, 8, 16], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, -90, 55],
+      "translation": [0, 4.0, 0.5],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, -55],
+      "translation": [0, 4.0, 0.5],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -90, 25],
+      "translation": [1.13, 3.2, 1.13],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 90, -25],
+      "translation": [1.13, 3.2, 1.13],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [-0.5, 1.25, 0],
+      "scale": [0.95, 0.95, 0.95]
+    },
+    "fixed": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 0.5, 0],
+      "scale": [0.85, 0.85, 0.85]
+    }
+  }
+}

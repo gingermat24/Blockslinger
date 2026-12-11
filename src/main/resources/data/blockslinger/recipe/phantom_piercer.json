@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ENE",
+    "ISW",
+    " T "
+  ],
+  "key": {
+    "E": "minecraft:ender_pearl",
+    "N": "minecraft:netherite_ingot",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:spyglass",
+    "W": "minecraft:tripwire_hook",
+    "T": "minecraft:stick"
+  },
+  "result": { "id": "blockslinger:phantom_piercer" }
+}

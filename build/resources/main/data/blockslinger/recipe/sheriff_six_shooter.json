@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    " SG",
+    " W "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick",
+    "G": "minecraft:gold_ingot",
+    "W": "minecraft:tripwire_hook"
+  },
+  "result": { "id": "blockslinger:sheriff_six_shooter" }
+}

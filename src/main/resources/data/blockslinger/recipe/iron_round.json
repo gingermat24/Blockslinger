@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gunpowder"
+  ],
+  "result": { "id": "blockslinger:iron_round", "count": 6 }
+}

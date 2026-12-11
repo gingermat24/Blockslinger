@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IGS",
+    " W "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gunpowder",
+    "S": "minecraft:stick",
+    "W": "minecraft:tripwire_hook"
+  },
+  "result": { "id": "blockslinger:creeper_chewer" }
+}

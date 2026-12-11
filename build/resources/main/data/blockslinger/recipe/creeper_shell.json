@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gunpowder",
+    "minecraft:gunpowder"
+  ],
+  "result": { "id": "blockslinger:creeper_shell", "count": 4 }
+}

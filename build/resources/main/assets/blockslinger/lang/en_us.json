@@ -1,0 +1,17 @@
+{
+  "itemGroup.blockslinger": "Blockslinger",
+  "key.blockslinger.reload": "Reload Gun",
+  "key.category.blockslinger.guns": "Blockslinger",
+
+  "item.blockslinger.copper_kicker": "Copper Kicker",
+  "item.blockslinger.sheriff_six_shooter": "Sheriff's Six-Shooter",
+  "item.blockslinger.silverfish_spitter": "Silverfish Spitter",
+  "item.blockslinger.creeper_chewer": "Creeper Chewer",
+  "item.blockslinger.woodland_warden": "Woodland Warden",
+  "item.blockslinger.phantom_piercer": "Phantom Piercer",
+
+  "item.blockslinger.copper_slug": "Copper Slug",
+  "item.blockslinger.iron_round": "Iron Round",
+  "item.blockslinger.creeper_shell": "Creeper Shell",
+  "item.blockslinger.bouncy_round": "Bouncy Round"
+}

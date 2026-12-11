@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CI ",
+    " SW"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick",
+    "W": "minecraft:tripwire_hook"
+  },
+  "result": { "id": "blockslinger:copper_kicker" }
+}

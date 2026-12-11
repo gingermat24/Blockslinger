@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "blockslinger:iron_round",
+    "minecraft:slime_ball"
+  ],
+  "result": { "id": "blockslinger:bouncy_round", "count": 1 }
+}

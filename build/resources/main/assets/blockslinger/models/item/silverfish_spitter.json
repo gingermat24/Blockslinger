@@ -1,0 +1,125 @@
+{
+  "textures": {
+    "0": "blockslinger:item/silverfish_spitter",
+    "particle": "blockslinger:item/silverfish_spitter"
+  },
+  "elements": [
+    {
+      "name": "smg_receiver",
+      "from": [6.6, 6.4, 5.0],
+      "to": [9.4, 9.0, 11.2],
+      "faces": {
+        "north": {"uv": [0, 0, 3, 3], "texture": "#0"},
+        "east":  {"uv": [3, 0, 9, 3], "texture": "#0"},
+        "south": {"uv": [0, 3, 3, 6], "texture": "#0"},
+        "west":  {"uv": [3, 3, 9, 6], "texture": "#0"},
+        "up":    {"uv": [0, 6, 3, 12], "texture": "#0"},
+        "down":  {"uv": [3, 6, 6, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "short_barrel_shroud",
+      "from": [7.1, 7.1, 1.5],
+      "to": [8.9, 8.7, 5.0],
+      "faces": {
+        "north": {"uv": [9, 0, 11, 2], "texture": "#0"},
+        "east":  {"uv": [9, 2, 13, 4], "texture": "#0"},
+        "south": {"uv": [11, 0, 13, 2], "texture": "#0"},
+        "west":  {"uv": [9, 4, 13, 6], "texture": "#0"},
+        "up":    {"uv": [6, 6, 8, 10], "texture": "#0"},
+        "down":  {"uv": [8, 6, 10, 10], "texture": "#0"}
+      }
+    },
+    {
+      "name": "muzzle_brake",
+      "from": [7.3, 7.3, 0.4],
+      "to": [8.7, 8.5, 1.5],
+      "faces": {
+        "north": {"uv": [13, 0, 15, 1], "texture": "#0"},
+        "east":  {"uv": [13, 1, 15, 2], "texture": "#0"},
+        "south": {"uv": [13, 2, 15, 3], "texture": "#0"},
+        "west":  {"uv": [13, 3, 15, 4], "texture": "#0"},
+        "up":    {"uv": [13, 4, 15, 5], "texture": "#0"},
+        "down":  {"uv": [13, 5, 15, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "stick_magazine",
+      "from": [7.3, 3.3, 6.2],
+      "to": [8.7, 6.5, 8.0],
+      "rotation": {"origin": [8.0, 6.5, 7.1], "axis": "x", "angle": -15},
+      "faces": {
+        "north": {"uv": [0, 12, 2, 15], "texture": "#0"},
+        "east":  {"uv": [2, 12, 4, 15], "texture": "#0"},
+        "south": {"uv": [4, 12, 6, 15], "texture": "#0"},
+        "west":  {"uv": [6, 12, 8, 15], "texture": "#0"},
+        "up":    {"uv": [0, 15, 2, 16], "texture": "#0"},
+        "down":  {"uv": [2, 15, 4, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "rear_grip",
+      "from": [7.2, 3.6, 9.6],
+      "to": [8.8, 6.5, 11.2],
+      "rotation": {"origin": [8.0, 6.5, 10.4], "axis": "x", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [8, 12, 10, 15], "texture": "#0"},
+        "east":  {"uv": [10, 12, 12, 15], "texture": "#0"},
+        "south": {"uv": [12, 12, 14, 15], "texture": "#0"},
+        "west":  {"uv": [14, 12, 16, 15], "texture": "#0"},
+        "up":    {"uv": [8, 15, 10, 16], "texture": "#0"},
+        "down":  {"uv": [10, 15, 12, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "folded_stock_strut",
+      "from": [7.5, 7.3, 11.2],
+      "to": [8.5, 8.4, 14.0],
+      "faces": {
+        "north": {"uv": [12, 15, 13, 16], "texture": "#0"},
+        "east":  {"uv": [10, 6, 13, 7], "texture": "#0"},
+        "south": {"uv": [13, 15, 14, 16], "texture": "#0"},
+        "west":  {"uv": [10, 7, 13, 8], "texture": "#0"},
+        "up":    {"uv": [10, 8, 13, 9], "texture": "#0"},
+        "down":  {"uv": [10, 9, 13, 10], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, -90, 55],
+      "translation": [0, 3.5, 1.0],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, -55],
+      "translation": [0, 3.5, 1.0],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -90, 25],
+      "translation": [1.13, 3.2, 1.13],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 90, -25],
+      "translation": [1.13, 3.2, 1.13],
+      "scale": [0.68, 0.68, 0.68]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "gui": {
+      "rotation": [25, 135, 0],
+      "translation": [0, 1.0, 0],
+      "scale": [0.92, 0.92, 0.92]
+    },
+    "fixed": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 0.5, 0],
+      "scale": [0.85, 0.85, 0.85]
+    }
+  }
+}

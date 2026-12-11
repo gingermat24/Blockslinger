@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:gunpowder"
+  ],
+  "result": { "id": "blockslinger:copper_slug", "count": 8 }
+}

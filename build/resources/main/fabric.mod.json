@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "blockslinger",
+	"version": "1.0.0",
+	"name": "Blockslinger",
+	"description": "Arcade-style weapons for Minecraft.",
+	"authors": ["You"],
+	"license": "MIT",
+	"icon": "assets/blockslinger/icon.png",
+	"environment": "*",
+	"mixins": ["blockslinger.mixins.json"],
+	"entrypoints": {
+		"main": ["com.blockslinger.Blockslinger"],
+		"client": ["com.blockslinger.client.BlockslingerClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
