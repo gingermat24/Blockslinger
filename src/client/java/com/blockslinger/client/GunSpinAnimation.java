@@ -6,20 +6,6 @@ public final class GunSpinAnimation {
 			float rotationX, float rotationY, float rotationZ,
 			float pivotX, float pivotY, float pivotZ
 	) {
-		public Frame scaledForThirdPerson() {
-			return new Frame(
-					x * 0.35f,
-					y * 0.35f,
-					z * 0.35f,
-					rotationX,
-					rotationY * 0.5f,
-					rotationZ * 0.5f,
-					pivotX,
-					pivotY,
-					pivotZ
-			);
-		}
-
 	}
 
 	private enum Easing {

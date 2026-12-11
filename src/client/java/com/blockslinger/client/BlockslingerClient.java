@@ -18,8 +18,7 @@ import com.blockslinger.net.Payloads;
 public class BlockslingerClient implements ClientModInitializer {
 	public enum SpinView {
 		NONE,
-		FIRST_PERSON,
-		THIRD_PERSON
+		FIRST_PERSON
 	}
 
 	private static KeyMapping reloadKey;
@@ -81,6 +80,7 @@ public class BlockslingerClient implements ClientModInitializer {
 			boolean hasGun = main.getItem() instanceof GunItem;
 			boolean attacking = hasGun && client.options.keyAttack.isDown();
 			if (inspectionActive && (attacking || player.isSprinting()
+					|| !client.options.getCameraType().isFirstPerson()
 					|| player.getInventory().getSelectedSlot() != inspectionStartSlot
 					|| main.getItem() != inspectingGun)) {
 				cancelInspection();
@@ -109,7 +109,7 @@ public class BlockslingerClient implements ClientModInitializer {
 			}
 
 			while (inspectKey.consumeClick()) {
-				if (!hasGun) continue;
+				if (!hasGun || !client.options.getCameraType().isFirstPerson()) continue;
 				if (inspectionActive) {
 					cancelInspection();
 				} else if (main.getDamageValue() == 0 && inspectionCooldown == 0
@@ -142,12 +142,6 @@ public class BlockslingerClient implements ClientModInitializer {
 	private static void cancelInspection() {
 		inspectionActive = false;
 		inspectingGun = null;
-	}
-
-	public static boolean isInspectingForEntity(int entityId) {
-		if (!inspectionActive) return false;
-		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && player.getId() == entityId;
 	}
 
 	public static GunSpinAnimation.Frame getInspectionFrame() {

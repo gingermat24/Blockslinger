@@ -34,9 +34,6 @@ abstract class ItemLayerSpinMixin {
 
 		GunSpinAnimation.Frame frame = BlockslingerClient.getInspectionFrame();
 		if (frame == null) return;
-		if (view == BlockslingerClient.SpinView.THIRD_PERSON) {
-			frame = frame.scaledForThirdPerson();
-		}
 
 		poseStack.translate(frame.x(), frame.y(), frame.z());
 		Quaternionf rotation = new Quaternionf().rotationZYX(

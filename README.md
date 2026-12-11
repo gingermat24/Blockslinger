@@ -12,7 +12,7 @@ Villagers flee from nearby gunshots. Build **Swagger** for style ranks and free 
 | Right mouse (hold) | Aim — slows movement, tightens spread, FOV zoom |
 | Left mouse | Fire (semi or full-auto depending on gun) |
 | R | Reload (active reload: hit the **green zone** for +15% damage) |
-| I (mag full) | 52-tick gun inspection (+Swagger; cancels on fire, reload, sprint, or slot switch) |
+| I (first-person, mag full) | Silent 52-tick gun inspection (+Swagger; cancels on fire, reload, sprint, or slot switch) |
 
 ## Guns
 

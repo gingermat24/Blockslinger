@@ -1,14 +1,11 @@
 package com.blockslinger.client.mixin;
 
 import com.blockslinger.client.BlockslingerClient;
-import com.blockslinger.client.GunSpinAnimation;
 import com.blockslinger.gun.GunItem;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,19 +26,6 @@ abstract class AimArmPoseMixin {
 			rightArm.xRot = -1.45f;
 			rightArm.yRot = -0.12f;
 			rightArm.zRot = -0.08f;
-			return;
-		}
-
-		if (BlockslingerClient.isInspectingForEntity(playerState.id)) {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (player == null) return;
-			GunSpinAnimation.Frame frame = BlockslingerClient.getInspectionFrame(playerState.ageInTicks - player.tickCount);
-			if (frame == null) return;
-
-			frame = frame.scaledForThirdPerson();
-			rightArm.xRot = -1.15f + (float) Math.toRadians(frame.rotationZ() * 0.25f);
-			rightArm.yRot = (float) Math.toRadians(frame.rotationY() * 0.35f);
-			rightArm.zRot = -0.15f;
 		}
 	}
 }

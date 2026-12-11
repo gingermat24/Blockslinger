@@ -235,9 +235,6 @@ public final class GunManager {
 		if (loaded(stack) < gun.type().mag || now - st.lastInspectionTick <= 40) return;
 
 		st.lastInspectionTick = now;
-		ServerLevel level = (ServerLevel) p.level();
-		Sfx.play(level, p.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8f, 1.8f);
-		level.sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY() - 0.4, p.getZ(), 12, 0.3, 0.2, 0.3, 0.3);
 		Swagger.add(p, st, 1.5, now);
 	}
 
