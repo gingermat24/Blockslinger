@@ -4,7 +4,9 @@
 	"package": "com.blockslinger.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"FirstPersonSpinMixin"
+		"FirstPersonSpinMixin",
+		"AimArmPoseMixin",
+		"ItemLayerSpinMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

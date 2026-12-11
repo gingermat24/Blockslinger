@@ -26,13 +26,14 @@ final class GunHud {
 				original.extractRenderState(graphics, deltaTracker);
 				return;
 			}
+			if (!client.options.getCameraType().isFirstPerson()) return;
 
 			boolean aiming = client.options.keyUse.isDown();
 			Identifier texture = aiming ? RETICLES.get(gun.type()).closed() : RETICLES.get(gun.type()).open();
 			int size = 15;
 			int left = (graphics.guiWidth() - size) / 2;
 			int top = (graphics.guiHeight() - size) / 2;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0.0f, 0.0f, size, size, size, size);
+			graphics.blit(RenderPipelines.CROSSHAIR, texture, left, top, 0.0f, 0.0f, size, size, size, size);
 		});
 	}
 

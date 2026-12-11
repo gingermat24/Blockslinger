@@ -3,6 +3,8 @@ package com.blockslinger.gun;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -22,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.SwingAnimation;
 import com.blockslinger.Blockslinger;
 import com.blockslinger.ModItems;
 import com.blockslinger.net.Payloads;
@@ -39,10 +40,25 @@ public final class GunManager {
 
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(GunManager::tick);
+		EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
+			if (entity instanceof ServerPlayer tracked && tracked != player) {
+				PlayerGunState st = STATES.get(tracked.getUUID());
+				if (st != null && st.aiming) {
+					ServerPlayNetworking.send(player, new Payloads.AimState(tracked.getId(), true));
+				}
+			}
+		});
+		EntityTrackingEvents.STOP_TRACKING.register((entity, player) -> {
+			if (entity instanceof ServerPlayer tracked && tracked != player) {
+				ServerPlayNetworking.send(player, new Payloads.AimState(tracked.getId(), false));
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Aim.TYPE, (payload, ctx) -> {
 			ServerPlayer p = ctx.player();
 			PlayerGunState st = STATES.computeIfAbsent(p.getUUID(), k -> new PlayerGunState());
-			setAiming(p, st, payload.aiming() && gunOf(p) != null);
+			boolean aiming = payload.aiming() && gunOf(p) != null;
+			setAiming(p, st, aiming);
+			broadcastAimState(p, aiming);
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Fire.TYPE, (payload, ctx) -> {
 			ServerPlayer p = ctx.player();
@@ -52,6 +68,13 @@ public final class GunManager {
 			ServerPlayer p = ctx.player();
 			if (gunOf(p) != null) onReloadKey(p, STATES.computeIfAbsent(p.getUUID(), k -> new PlayerGunState()));
 		});
+	}
+
+	private static void broadcastAimState(ServerPlayer player, boolean aiming) {
+		Payloads.AimState payload = new Payloads.AimState(player.getId(), aiming);
+		for (ServerPlayer viewer : PlayerLookup.tracking(player)) {
+			if (viewer != player) ServerPlayNetworking.send(viewer, payload);
+		}
 	}
 
 	private static GunItem gunOf(ServerPlayer p) {
@@ -95,7 +118,10 @@ public final class GunManager {
 			}
 			Swagger.decay(p, st, now);
 			if (gun == null || !p.isAlive()) {
-				if (st.aiming) setAiming(p, st, false);
+				if (st.aiming) {
+					setAiming(p, st, false);
+					broadcastAimState(p, false);
+				}
 				st.reloading = false;
 				continue;
 			}
@@ -188,7 +214,6 @@ public final class GunManager {
 		if (loaded(stack) >= gun.type().mag) {
 			if (p.isShiftKeyDown() && now - st.lastSpinTick > 40) {
 				st.lastSpinTick = now;
-				p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 				Sfx.play(level, p.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8f, 1.8f);
 				level.sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY() - 0.4, p.getZ(), 12, 0.3, 0.2, 0.3, 0.3);
 				Swagger.add(p, st, 1.5, now);

@@ -1,6 +1,8 @@
 package com.blockslinger.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.HashMap;
+import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -8,9 +10,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import com.blockslinger.gun.GunItem;
 import com.blockslinger.gun.GunType;
 import com.blockslinger.net.Payloads;
@@ -23,7 +23,9 @@ public class BlockslingerClient implements ClientModInitializer {
 	private static int spinCooldown;
 	private static boolean spinActive;
 	private static long spinStartedAtNanos;
-	private static final long SPIN_DURATION_NANOS = 750_000_000L;
+	private static final long SPIN_DURATION_NANOS = 900_000_000L;
+	private static boolean spinningGunSubmission;
+	private static final Map<Integer, Boolean> REMOTE_AIMING = new HashMap<>();
 
 	@Override
 	public void onInitializeClient() {
@@ -42,10 +44,16 @@ public class BlockslingerClient implements ClientModInitializer {
 			p.turn(payload.yaw(), -payload.pitch());
 		});
 
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.AimState.TYPE, (payload, ctx) -> {
+			if (payload.aiming()) REMOTE_AIMING.put(payload.entityId(), true);
+			else REMOTE_AIMING.remove(payload.entityId());
+		});
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (spinCooldown > 0) spinCooldown--;
 			LocalPlayer player = client.player;
 			if (player == null || client.gui.screen() != null) {
+				if (player == null) REMOTE_AIMING.clear();
 				if (wasAiming) {
 					ClientPlayNetworking.send(new Payloads.Aim(false));
 					wasAiming = false;
@@ -78,7 +86,6 @@ public class BlockslingerClient implements ClientModInitializer {
 					if (player.isShiftKeyDown() && main.getDamageValue() == 0 && spinCooldown == 0) {
 						spinStartedAtNanos = System.nanoTime();
 						spinActive = true;
-						player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 						spinCooldown = 40;
 					}
 				}
@@ -108,7 +115,26 @@ public class BlockslingerClient implements ClientModInitializer {
 		}
 
 		float progress = Math.max(0.0f, elapsed / (float) SPIN_DURATION_NANOS);
-		float eased = progress * progress * (3.0f - 2.0f * progress);
-		return 720.0f * eased;
+		float easedOut = 1.0f - (float) Math.pow(1.0f - progress, 3.0);
+		return 360.0f * easedOut;
+	}
+
+	public static void setSpinningGunSubmission(boolean spinning) {
+		spinningGunSubmission = spinning;
+	}
+
+	public static boolean isSpinningGunSubmission() {
+		return spinningGunSubmission;
+	}
+
+	public static boolean isAiming(int entityId) {
+		Minecraft client = Minecraft.getInstance();
+		LocalPlayer player = client.player;
+		if (player != null && player.getId() == entityId) {
+			return client.gui.screen() == null
+					&& player.getMainHandItem().getItem() instanceof GunItem
+					&& client.options.keyUse.isDown();
+		}
+		return REMOTE_AIMING.getOrDefault(entityId, false);
 	}
 }

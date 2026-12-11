@@ -16,6 +16,15 @@ public final class Payloads {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** Server -> client: aim state for a tracked player's held-gun pose. */
+	public record AimState(int entityId, boolean aiming) implements CustomPacketPayload {
+		public static final Type<AimState> TYPE = new Type<>(Blockslinger.id("aim_state"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, AimState> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, AimState::entityId,
+						ByteBufCodecs.BOOL, AimState::aiming, AimState::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** Client -> server: trigger held. fresh = trigger was just pulled this tick. */
 	public record Fire(boolean fresh) implements CustomPacketPayload {
 		public static final Type<Fire> TYPE = new Type<>(Blockslinger.id("fire"));
@@ -45,6 +54,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(Fire.TYPE, Fire.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Reload.TYPE, Reload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Recoil.TYPE, Recoil.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AimState.TYPE, AimState.CODEC);
 	}
 
 	private Payloads() {}
