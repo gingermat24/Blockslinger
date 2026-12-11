@@ -32,10 +32,10 @@ abstract class AimArmPoseMixin {
 			return;
 		}
 
-		if (BlockslingerClient.isSpinningForEntity(playerState.id)) {
+		if (BlockslingerClient.isInspectingForEntity(playerState.id)) {
 			LocalPlayer player = Minecraft.getInstance().player;
 			if (player == null) return;
-			GunSpinAnimation.Frame frame = BlockslingerClient.getSpinFrame(playerState.ageInTicks - player.tickCount);
+			GunSpinAnimation.Frame frame = BlockslingerClient.getInspectionFrame(playerState.ageInTicks - player.tickCount);
 			if (frame == null) return;
 
 			frame = frame.scaledForThirdPerson();

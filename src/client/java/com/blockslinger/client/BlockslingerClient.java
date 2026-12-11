@@ -23,14 +23,15 @@ public class BlockslingerClient implements ClientModInitializer {
 	}
 
 	private static KeyMapping reloadKey;
+	private static KeyMapping inspectKey;
 	private static boolean wasAiming;
 	private static boolean wasAttacking;
 	private static float fovZoom = 1.0f;
-	private static int spinCooldown;
-	private static boolean spinActive;
-	private static int spinStartedAtTick;
-	private static int spinStartSlot;
-	private static Item spinningGun;
+	private static int inspectionCooldown;
+	private static boolean inspectionActive;
+	private static int inspectionStartedAtTick;
+	private static int inspectionStartSlot;
+	private static Item inspectingGun;
 	private static float renderPartialTick;
 	private static SpinView activeSpinView = SpinView.NONE;
 	private static final Map<Integer, Boolean> REMOTE_AIMING = new HashMap<>();
@@ -42,6 +43,12 @@ public class BlockslingerClient implements ClientModInitializer {
 				"key.blockslinger.reload",
 				InputConstants.Type.KEYBOARD,
 				InputConstants.KEY_R,
+				cat
+		));
+		inspectKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.blockslinger.inspect",
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_F,
 				cat
 		));
 		GunHud.register();
@@ -58,10 +65,10 @@ public class BlockslingerClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (spinCooldown > 0) spinCooldown--;
+			if (inspectionCooldown > 0) inspectionCooldown--;
 			LocalPlayer player = client.player;
 			if (player == null || client.gui.screen() != null) {
-				cancelSpin();
+				cancelInspection();
 				if (player == null) REMOTE_AIMING.clear();
 				if (wasAiming) {
 					ClientPlayNetworking.send(new Payloads.Aim(false));
@@ -73,13 +80,13 @@ public class BlockslingerClient implements ClientModInitializer {
 			ItemStack main = player.getMainHandItem();
 			boolean hasGun = main.getItem() instanceof GunItem;
 			boolean attacking = hasGun && client.options.keyAttack.isDown();
-			if (spinActive && (attacking || player.isSprinting()
-					|| player.getInventory().getSelectedSlot() != spinStartSlot
-					|| main.getItem() != spinningGun)) {
-				cancelSpin();
+			if (inspectionActive && (attacking || player.isSprinting()
+					|| player.getInventory().getSelectedSlot() != inspectionStartSlot
+					|| main.getItem() != inspectingGun)) {
+				cancelInspection();
 			}
-			if (spinActive && player.tickCount - spinStartedAtTick >= 90) {
-				cancelSpin();
+			if (inspectionActive && player.tickCount - inspectionStartedAtTick >= 52) {
+				cancelInspection();
 			}
 
 			boolean aiming = hasGun && client.options.keyUse.isDown();
@@ -96,13 +103,19 @@ public class BlockslingerClient implements ClientModInitializer {
 
 			while (reloadKey.consumeClick()) {
 				if (hasGun) {
+					if (inspectionActive) cancelInspection();
 					ClientPlayNetworking.send(Payloads.Reload.INSTANCE);
-					if (spinActive) {
-						cancelSpin();
-					} else if (player.isShiftKeyDown() && main.getDamageValue() == 0
-							&& spinCooldown == 0 && !attacking && !player.isSprinting()) {
-						startSpin(player, main.getItem());
-					}
+				}
+			}
+
+			while (inspectKey.consumeClick()) {
+				if (!hasGun) continue;
+				if (inspectionActive) {
+					cancelInspection();
+				} else if (main.getDamageValue() == 0 && inspectionCooldown == 0
+						&& !attacking && !player.isSprinting()) {
+					ClientPlayNetworking.send(Payloads.Inspect.INSTANCE);
+					startInspection(player, main.getItem());
 				}
 			}
 
@@ -118,37 +131,37 @@ public class BlockslingerClient implements ClientModInitializer {
 		return fovZoom;
 	}
 
-	private static void startSpin(LocalPlayer player, Item gun) {
-		spinActive = true;
-		spinStartedAtTick = player.tickCount;
-		spinStartSlot = player.getInventory().getSelectedSlot();
-		spinningGun = gun;
-		spinCooldown = 90;
+	private static void startInspection(LocalPlayer player, Item gun) {
+		inspectionActive = true;
+		inspectionStartedAtTick = player.tickCount;
+		inspectionStartSlot = player.getInventory().getSelectedSlot();
+		inspectingGun = gun;
+		inspectionCooldown = 52;
 	}
 
-	private static void cancelSpin() {
-		spinActive = false;
-		spinningGun = null;
+	private static void cancelInspection() {
+		inspectionActive = false;
+		inspectingGun = null;
 	}
 
-	public static boolean isSpinningForEntity(int entityId) {
-		if (!spinActive) return false;
+	public static boolean isInspectingForEntity(int entityId) {
+		if (!inspectionActive) return false;
 		LocalPlayer player = Minecraft.getInstance().player;
 		return player != null && player.getId() == entityId;
 	}
 
-	public static GunSpinAnimation.Frame getSpinFrame() {
-		return getSpinFrame(renderPartialTick);
+	public static GunSpinAnimation.Frame getInspectionFrame() {
+		return getInspectionFrame(renderPartialTick);
 	}
 
-	public static GunSpinAnimation.Frame getSpinFrame(float partialTick) {
-		if (!spinActive) return null;
+	public static GunSpinAnimation.Frame getInspectionFrame(float partialTick) {
+		if (!inspectionActive) return null;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return null;
 
-		float elapsedTicks = player.tickCount - spinStartedAtTick + partialTick;
-		if (elapsedTicks >= 90) {
-			cancelSpin();
+		float elapsedTicks = player.tickCount - inspectionStartedAtTick + partialTick;
+		if (elapsedTicks >= 52) {
+			cancelInspection();
 			return null;
 		}
 		return GunSpinAnimation.at(elapsedTicks);
@@ -163,6 +176,16 @@ public class BlockslingerClient implements ClientModInitializer {
 
 	public static SpinView getSpinView() {
 		return activeSpinView;
+	}
+
+	public static boolean shouldSuppressOffhandSwap(KeyMapping mapping) {
+		Minecraft client = Minecraft.getInstance();
+		LocalPlayer player = client.player;
+		return mapping == client.options.keySwapOffhand
+				&& inspectKey.isDown()
+				&& player != null
+				&& player.getMainHandItem().getItem() instanceof GunItem
+				&& player.getMainHandItem().getDamageValue() == 0;
 	}
 
 	public static boolean isAiming(int entityId) {

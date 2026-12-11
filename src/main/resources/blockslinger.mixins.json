@@ -6,6 +6,7 @@
 	"client": [
 		"FirstPersonSpinMixin",
 		"ThirdPersonSpinMixin",
+		"InspectKeyConflictMixin",
 		"AimArmPoseMixin",
 		"ItemLayerSpinMixin"
 	],

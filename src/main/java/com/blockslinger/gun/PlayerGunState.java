@@ -23,7 +23,7 @@ public class PlayerGunState {
 	public double swagger;
 	public int level; // 0..6
 	public long lastHitTick;
-	public long lastSpinTick;
+	public long lastInspectionTick;
 
 	// ui
 	public String lastOverlay = "";

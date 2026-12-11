@@ -68,6 +68,11 @@ public final class GunManager {
 			ServerPlayer p = ctx.player();
 			if (gunOf(p) != null) onReloadKey(p, STATES.computeIfAbsent(p.getUUID(), k -> new PlayerGunState()));
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.Inspect.TYPE, (payload, ctx) -> {
+			ServerPlayer p = ctx.player();
+			GunItem gun = gunOf(p);
+			if (gun != null) onInspectKey(p, STATES.computeIfAbsent(p.getUUID(), k -> new PlayerGunState()), gun);
+		});
 	}
 
 	private static void broadcastAimState(ServerPlayer player, boolean aiming) {
@@ -212,15 +217,20 @@ public final class GunManager {
 			return;
 		}
 		if (loaded(stack) >= gun.type().mag) {
-			if (p.isShiftKeyDown() && now - st.lastSpinTick > 40) {
-				st.lastSpinTick = now;
-				Sfx.play(level, p.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8f, 1.8f);
-				level.sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY() - 0.4, p.getZ(), 12, 0.3, 0.2, 0.3, 0.3);
-				Swagger.add(p, st, 1.5, now);
-			}
 			return;
 		}
 		startReload(p, st, gun, stack);
+	}
+
+	private static void onInspectKey(ServerPlayer p, PlayerGunState st, GunItem gun) {
+		ItemStack stack = p.getMainHandItem();
+		if (loaded(stack) < gun.type().mag || now - st.lastInspectionTick <= 40) return;
+
+		st.lastInspectionTick = now;
+		ServerLevel level = (ServerLevel) p.level();
+		Sfx.play(level, p.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8f, 1.8f);
+		level.sendParticles(ParticleTypes.CRIT, p.getX(), p.getEyeY() - 0.4, p.getZ(), 12, 0.3, 0.2, 0.3, 0.3);
+		Swagger.add(p, st, 1.5, now);
 	}
 
 	private static void startReload(ServerPlayer p, PlayerGunState st, GunItem gun, ItemStack stack) {

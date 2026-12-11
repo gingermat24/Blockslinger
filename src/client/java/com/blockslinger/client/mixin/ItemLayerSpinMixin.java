@@ -32,7 +32,7 @@ abstract class ItemLayerSpinMixin {
 		BlockslingerClient.SpinView view = BlockslingerClient.getSpinView();
 		if (view == BlockslingerClient.SpinView.NONE) return;
 
-		GunSpinAnimation.Frame frame = BlockslingerClient.getSpinFrame();
+		GunSpinAnimation.Frame frame = BlockslingerClient.getInspectionFrame();
 		if (frame == null) return;
 		if (view == BlockslingerClient.SpinView.THIRD_PERSON) {
 			frame = frame.scaledForThirdPerson();

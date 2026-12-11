@@ -41,6 +41,14 @@ public final class Payloads {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** Client -> server: request a gun inspection flourish. */
+	public record Inspect() implements CustomPacketPayload {
+		public static final Inspect INSTANCE = new Inspect();
+		public static final Type<Inspect> TYPE = new Type<>(Blockslinger.id("inspect"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Inspect> CODEC = StreamCodec.unit(INSTANCE);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** Server -> client: kick the camera. */
 	public record Recoil(float pitch, float yaw) implements CustomPacketPayload {
 		public static final Type<Recoil> TYPE = new Type<>(Blockslinger.id("recoil"));
@@ -53,6 +61,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(Aim.TYPE, Aim.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Fire.TYPE, Fire.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Reload.TYPE, Reload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Inspect.TYPE, Inspect.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Recoil.TYPE, Recoil.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AimState.TYPE, AimState.CODEC);
 	}

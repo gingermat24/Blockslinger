@@ -36,7 +36,7 @@ abstract class ThirdPersonSpinMixin {
 				&& itemStack.getItem() instanceof GunItem
 				&& client.player != null
 				&& client.player.getId() == state.id
-				&& BlockslingerClient.isSpinningForEntity(state.id);
+				&& BlockslingerClient.isInspectingForEntity(state.id);
 		float partialTick = client.player == null ? 0 : state.ageInTicks - client.player.tickCount;
 		BlockslingerClient.setSpinView(
 				mainHandGun ? BlockslingerClient.SpinView.THIRD_PERSON : BlockslingerClient.SpinView.NONE,

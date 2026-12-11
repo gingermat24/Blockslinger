@@ -1,6 +1,7 @@
 {
   "itemGroup.blockslinger": "Blockslinger",
   "key.blockslinger.reload": "Reload Gun",
+  "key.blockslinger.inspect": "Inspect Gun",
   "key.category.blockslinger.guns": "Blockslinger",
 
   "item.blockslinger.copper_kicker": "Copper Kicker",
